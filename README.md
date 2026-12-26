@@ -1,0 +1,38 @@
+<img src="Support/icon.png" width="96" alt="">
+
+# AudioControl
+
+A volume slider for every app on your Mac. That's it.
+
+- Pick your output device and set the main volume
+- Turn any app down, or mute it
+- Volumes are remembered
+
+It opens as a normal window with a Dock icon, and there's a menu bar icon too.
+
+## Install
+
+Needs macOS 15 or later and Xcode.
+
+```
+git clone https://github.com/mahdi-salmanzade/AudioControl
+cd AudioControl
+./build.sh --install
+```
+
+macOS will ask for **System Audio Recording** permission. That's how one app is allowed to change another's volume; nothing is recorded or sent anywhere.
+
+## Good to know
+
+- App volumes only apply while AudioControl is running. Quit it and everything goes back to normal.
+- Apps at 100% aren't touched at all.
+- An app you've turned down plays through the selected output, in stereo, even if it was set to use a different device.
+- Don't run it alongside FineTune, or you may hear sound twice.
+
+## Development
+
+`swift test` runs the tests and `./build.sh` makes `build/AudioControl.app`.
+
+## Credits and licence
+
+AudioControl is a stripped-down rebuild of [FineTune](https://github.com/ronitsingh10/FineTune) by Ronit Singh, made in December 2026. The audio tap and app detection code is derived from it. Like FineTune, it is licensed under the [GPL-3.0](LICENSE).
