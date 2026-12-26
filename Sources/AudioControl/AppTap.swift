@@ -10,6 +10,8 @@ struct RenderState {
     var target: Float
     var current: Float
     var ramp: Float
+    /// Frames of silence since the last sound; above zero means nothing is audible right now.
+    var quietFrames = 1
 }
 
 /// Copies tapped audio to the output with a smoothed gain. Runs on the real-time thread:
@@ -25,6 +27,13 @@ func render(_ input: UnsafeMutableAudioBufferListPointer, _ output: UnsafeMutabl
     guard let inData = source.mData?.assumingMemoryBound(to: Float.self) else { return }
     let inChannels = max(1, Int(source.mNumberChannels))
     let inFrames = Int(source.mDataByteSize) / 4 / inChannels
+    var isSilent = true
+    for sample in 0..<(inFrames * inChannels) where inData[sample] != 0 {
+        isSilent = false
+        break
+    }
+    state.pointee.quietFrames = isSilent ? state.pointee.quietFrames + inFrames : 0
+
     let start = state.pointee.current
     let target = state.pointee.target
     let ramp = state.pointee.ramp
@@ -56,9 +65,8 @@ func render(_ input: UnsafeMutableAudioBufferListPointer, _ output: UnsafeMutabl
     state.pointee.current = end
 }
 
-/// What a tap is attached to. Any change means the tap must be rebuilt.
-struct TapSource: Equatable {
-    var processes: [AudioObjectID]
+/// Where a tap plays. Any change means the tap must be rebuilt.
+struct TapOutput: Equatable {
     var deviceUIDs: [String]
     var sampleRate: Double
 }
@@ -70,9 +78,12 @@ struct TapError: Error, CustomStringConvertible {
 }
 
 /// Mutes one app's direct output and replays it at a chosen gain.
+/// It stays attached while the app is paused; otherwise the app would be heard at full volume
+/// for a moment on every resume, until a new tap was ready.
 /// Everything it creates is private to this process, so quitting (or crashing) restores normal audio.
 final class AppTap {
-    let source: TapSource
+    let output: TapOutput
+    private let tap: CATapDescription
     private var tapID = AudioObjectID(kAudioObjectUnknown)
     private var deviceID = AudioObjectID(kAudioObjectUnknown)
     private var procID: AudioDeviceIOProcID?
@@ -80,31 +91,64 @@ final class AppTap {
 
     static let uidPrefix = "AudioControl-"
 
-    init(source: TapSource, gain: Float) throws {
-        self.source = source
-        let rate = source.sampleRate > 0 ? Float(source.sampleRate) : 48_000
+    /// How long to keep audio running after the last sound, so a quick resume is instant.
+    static let idleSeconds = 30.0
+
+    init(processes: [AudioObjectID], output: TapOutput, gain: Float, isPlaying: Bool) throws {
+        self.output = output
+        tap = CATapDescription(stereoMixdownOfProcesses: processes)
+        let rate = output.sampleRate > 0 ? Float(output.sampleRate) : 48_000
         state = .allocate(capacity: 1)
         // Start at the target so there's no loud burst; ramp over ~30 ms so changes don't click.
         state.initialize(to: RenderState(target: gain, current: gain, ramp: 1 - exp(-1 / (rate * 0.03))))
         // If this throws, deinit still runs because every stored property is set.
-        try start()
+        try setUp(isPlaying: isPlaying)
+        // With TapAutoStart, Core Audio waits and starts the replay itself as soon as the app makes a sound.
+        try check(AudioDeviceStart(deviceID, procID), "Starting audio")
+        // Mid-playback, the app stays audible until our replay has started. From then on it's always muted.
+        if tap.muteBehavior != .muted {
+            tap.muteBehavior = .muted
+            try updateTap()
+        }
     }
 
     var gain: Float {
         get { state.pointee.target }
-        set { state.pointee.target = newValue }
+        set {
+            state.pointee.target = newValue
+            if state.pointee.quietFrames > 0 { state.pointee.current = newValue }  // nothing to smooth
+        }
     }
 
     private func check(_ status: OSStatus, _ step: String) throws {
         if status != noErr { throw TapError(step: step, status: status) }
     }
 
-    private func start() throws {
-        guard let mainUID = source.deviceUIDs.first else { throw TapError(step: "Finding output device", status: -1) }
+    /// Follows the app's helper processes as they come and go, without interrupting the sound.
+    func setProcesses(_ processes: [AudioObjectID]) throws {
+        guard tap.processes != processes else { return }
+        tap.processes = processes
+        try updateTap()
+    }
 
-        let tap = CATapDescription(stereoMixdownOfProcesses: source.processes)
+    private func updateTap() throws {
+        try check(tapID.write(kAudioTapPropertyDescription, tap) ? noErr : -1, "Updating tap")
+    }
+
+    /// Once the app has been quiet for a while, goes back to waiting for sound so the Mac can sleep.
+    func rearmIfIdle() throws {
+        guard Double(state.pointee.quietFrames) > Self.idleSeconds * max(output.sampleRate, 8_000) else { return }
+        AudioDeviceStop(deviceID, procID)
+        state.pointee.quietFrames = 1
+        try check(AudioDeviceStart(deviceID, procID), "Restarting audio")
+        log.info("Tap waiting for sound")
+    }
+
+    private func setUp(isPlaying: Bool) throws {
+        guard let mainUID = output.deviceUIDs.first else { throw TapError(step: "Finding output device", status: -1) }
+
         tap.uuid = UUID()
-        tap.muteBehavior = .mutedWhenTapped
+        tap.muteBehavior = isPlaying ? .mutedWhenTapped : .muted
         tap.isPrivate = true
         try check(AudioHardwareCreateProcessTap(tap, &tapID), "Creating tap")
 
@@ -116,7 +160,7 @@ final class AppTap {
             kAudioAggregateDeviceIsPrivateKey: true,
             kAudioAggregateDeviceIsStackedKey: true,
             kAudioAggregateDeviceTapAutoStartKey: true,
-            kAudioAggregateDeviceSubDeviceListKey: source.deviceUIDs.enumerated().map { index, uid in
+            kAudioAggregateDeviceSubDeviceListKey: output.deviceUIDs.enumerated().map { index, uid in
                 [kAudioSubDeviceUIDKey: uid, kAudioSubDeviceDriftCompensationKey: index > 0] as [String: Any]
             },
             kAudioAggregateDeviceTapListKey: [
@@ -136,8 +180,7 @@ final class AppTap {
             return noErr
         }, state, &procID), "Creating audio callback")
         ignoreMicrophones()
-        try check(AudioDeviceStart(deviceID, procID), "Starting audio")
-        log.info("Tap started for \(self.source.processes, privacy: .public) on \(mainUID, privacy: .public)")
+        log.info("Tap created for \(self.tap.processes, privacy: .public) on \(mainUID, privacy: .public)")
     }
 
     private var isReady: Bool {
@@ -179,27 +222,47 @@ final class AppTap {
 /// Keeps the running taps matching what's wanted. Core Audio setup blocks, so it all happens on one queue.
 final class TapEngine: @unchecked Sendable {
     struct Request {
-        var source: TapSource
+        var processes: [AudioObjectID]
+        var output: TapOutput
         var gain: Float
+        var isPlaying: Bool
     }
 
     private let queue = DispatchQueue(label: "app.audiocontrol.taps", qos: .userInitiated)
     private var taps: [String: AppTap] = [:]
+    private var idleTimer: DispatchSourceTimer?
+
+    init() {
+        let timer = DispatchSource.makeTimerSource(queue: queue)
+        timer.schedule(deadline: .now() + 10, repeating: 10, leeway: .seconds(2))
+        timer.setEventHandler { [weak self] in
+            guard let self else { return }
+            for (key, tap) in taps {
+                do { try tap.rearmIfIdle() } catch { taps[key] = nil }
+            }
+        }
+        timer.resume()
+        idleTimer = timer
+    }
 
     func apply(_ requests: [String: Request], completion: @escaping @MainActor (_ failed: Set<String>) -> Void) {
         queue.async { [self] in
             var failed: Set<String> = []
-            for (key, tap) in taps where requests[key]?.source != tap.source { taps[key] = nil }
+            for (key, tap) in taps where requests[key]?.output != tap.output { taps[key] = nil }
             for (key, request) in requests {
-                if let tap = taps[key] {
-                    tap.gain = request.gain
-                } else {
-                    do {
-                        taps[key] = try AppTap(source: request.source, gain: request.gain)
-                    } catch {
-                        log.error("\(key, privacy: .public): \(String(describing: error), privacy: .public)")
-                        failed.insert(key)
+                do {
+                    if let tap = taps[key] {
+                        tap.gain = request.gain
+                        try tap.setProcesses(request.processes)
+                    } else {
+                        taps[key] = try AppTap(processes: request.processes, output: request.output,
+                                               gain: request.gain, isPlaying: request.isPlaying)
                     }
+                } catch {
+                    // Drop the tap so the app is heard normally rather than left muted.
+                    log.error("\(key, privacy: .public): \(String(describing: error), privacy: .public)")
+                    taps[key] = nil
+                    failed.insert(key)
                 }
             }
             Task { @MainActor [failed] in completion(failed) }

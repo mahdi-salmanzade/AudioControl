@@ -7,10 +7,11 @@ struct AppRow: Identifiable, Equatable {
     let name: String
     let icon: NSImage
     let pid: pid_t
-    var processes: [AudioObjectID]   // empty when the app is open but silent
+    var processes: [AudioObjectID]
+    var isPlaying: Bool
     var volume: Float
     var muted: Bool
-    var isPlaying: Bool { !processes.isEmpty }
+    var isAdjusted: Bool { muted || volume < 1 }
 }
 
 struct OutputDevice: Identifiable, Hashable {
@@ -33,7 +34,7 @@ final class Mixer {
     @ObservationIgnored private let engine = TapEngine()
     @ObservationIgnored private var systemListeners: [PropertyListener] = []
     @ObservationIgnored private var deviceListeners: [PropertyListener] = []
-    @ObservationIgnored private var processListeners: [AudioObjectID: PropertyListener] = [:]
+    @ObservationIgnored private var processListeners: [AudioObjectID: [PropertyListener]] = [:]
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var dragging: String?
     @ObservationIgnored private let defaults = UserDefaults.standard
@@ -44,7 +45,11 @@ final class Mixer {
                 MainActor.assumeIsolated { if let self { action(self) } }
             })
         }
-        listen(kAudioHardwarePropertyProcessObjectList) { $0.refreshApps() }
+        listen(kAudioHardwarePropertyProcessObjectList) { mixer in
+            mixer.refreshApps()
+            // A brand-new process can start playing before our listener on it takes effect, so look again.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak mixer] in mixer?.refreshApps() }
+        }
         listen(kAudioHardwarePropertyDevices) { $0.refreshDevices() }
         listen(kAudioHardwarePropertyDefaultOutputDevice) { $0.refreshDevices() }
         // Safety net: Core Audio occasionally drops a notification.
@@ -122,21 +127,26 @@ final class Mixer {
         let current = Set(objects)
         processListeners = processListeners.filter { current.contains($0.key) }
         for object in objects where processListeners[object] == nil {
-            processListeners[object] = PropertyListener(object, kAudioProcessPropertyIsRunningOutput) { [weak self] in
-                MainActor.assumeIsolated { self?.refreshApps() }
+            // Core Audio doesn't reliably announce either one on its own.
+            processListeners[object] = [kAudioProcessPropertyIsRunning, kAudioProcessPropertyIsRunningOutput].map {
+                PropertyListener(object, $0) { [weak self] in MainActor.assumeIsolated { self?.refreshApps() } }
             }
         }
 
-        let playing = Processes.playing(from: objects).filter { $0.key != Self.fineTuneID }
-        var rows = playing.map { app in
+        let known = Set(apps.map(\.id))
+        var rows = Processes.apps(from: objects).filter { $0.key != Self.fineTuneID }.map { app in
             AppRow(id: app.key, name: app.name, icon: app.icon, pid: app.pid, processes: app.processes,
+                   isPlaying: app.isPlaying,
                    volume: defaults.object(forKey: "volume.\(app.key)") as? Float ?? 1,
                    muted: defaults.bool(forKey: "muted.\(app.key)"))
         }
-        // Keep paused apps in the list until they quit, so rows don't jump around.
+        // Show apps once they've played, or straight away if they have a saved volume to get ready for.
+        .filter { $0.isPlaying || $0.isAdjusted || known.contains($0.id) }
+        // Keep them in the list until they quit, so rows don't jump around.
         for var row in apps where !rows.contains(where: { $0.id == row.id })
             && NSRunningApplication(processIdentifier: row.pid) != nil {
             row.processes = []
+            row.isPlaying = false
             rows.append(row)
         }
         rows.sort { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
@@ -184,9 +194,11 @@ final class Mixer {
             let uids = deviceID.hardwareUIDs()
             let rate = deviceID.read(kAudioDevicePropertyNominalSampleRate, Double(0)) ?? 0
             // Apps at 100% are never touched: no CPU cost and no change to their audio.
-            for app in apps where app.isPlaying && (app.muted || app.volume < 1 || app.id == dragging) {
-                requests[app.id] = .init(source: .init(processes: app.processes, deviceUIDs: uids, sampleRate: rate),
-                                         gain: Self.gain(volume: app.volume, muted: app.muted))
+            for app in apps where !app.processes.isEmpty && (app.isAdjusted || app.id == dragging) {
+                requests[app.id] = .init(processes: app.processes,
+                                         output: .init(deviceUIDs: uids, sampleRate: rate),
+                                         gain: Self.gain(volume: app.volume, muted: app.muted),
+                                         isPlaying: app.isPlaying)
             }
         }
         engine.apply(requests) { [weak self] failed in

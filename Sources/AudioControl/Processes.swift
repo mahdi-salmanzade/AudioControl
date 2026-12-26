@@ -3,28 +3,31 @@
 import AppKit
 import AudioToolbox
 
-struct PlayingApp {
+struct AudioApp {
     let key: String
     let name: String
     let icon: NSImage
     let pid: pid_t
     var processes: [AudioObjectID]
+    var isPlaying: Bool
 }
 
 enum Processes {
-    /// Apps currently producing sound, with helper processes (browser tabs etc.) merged into their app.
-    static func playing(from objects: [AudioObjectID]) -> [PlayingApp] {
+    /// Apps connected to Core Audio, playing or not, with helper processes (browser tabs etc.) merged into their app.
+    static func apps(from objects: [AudioObjectID]) -> [AudioApp] {
         let running = Dictionary(NSWorkspace.shared.runningApplications.map { ($0.processIdentifier, $0) },
                                  uniquingKeysWith: { _, new in new })
-        var apps: [String: PlayingApp] = [:]
+        var apps: [String: AudioApp] = [:]
         for object in objects {
-            guard object.read(kAudioProcessPropertyIsRunningOutput, UInt32(0)) == 1,
-                  let pid = object.read(kAudioProcessPropertyPID, pid_t(-1)), pid != getpid(),
+            guard let pid = object.read(kAudioProcessPropertyPID, pid_t(-1)), pid != getpid(),
                   // System daemons and alert sounds have no owning app; leave them alone.
                   let app = owner(of: pid, in: running), let name = app.localizedName else { continue }
             let key = app.bundleIdentifier ?? name
-            apps[key, default: PlayingApp(key: key, name: name, icon: app.icon ?? NSImage(),
-                                          pid: app.processIdentifier, processes: [])].processes.append(object)
+            var entry = apps[key] ?? AudioApp(key: key, name: name, icon: app.icon ?? NSImage(),
+                                              pid: app.processIdentifier, processes: [], isPlaying: false)
+            entry.processes.append(object)
+            if object.read(kAudioProcessPropertyIsRunningOutput, UInt32(0)) == 1 { entry.isPlaying = true }
+            apps[key] = entry
         }
         return apps.values.map { var app = $0; app.processes.sort(); return app }
     }
