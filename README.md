@@ -12,7 +12,11 @@ It opens as a normal window with a Dock icon, and there's a menu bar icon too.
 
 ## Install
 
-Needs macOS 15 or later and Xcode.
+Needs macOS 15 or later. Download the zip from [Releases](https://github.com/mahdi-salmanzade/AudioControl/releases), unzip it and move AudioControl to Applications.
+
+The current build isn't notarized by Apple, so macOS blocks it the first time. Open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**.
+
+Or build it yourself with Xcode:
 
 ```
 git clone https://github.com/mahdi-salmanzade/AudioControl
@@ -31,7 +35,7 @@ macOS will ask for **System Audio Recording** permission. That's how one app is 
 
 ## Development
 
-`swift test` runs the tests and `./build.sh` makes `build/AudioControl.app`.
+`swift test` runs the tests and `./build.sh` makes `build/AudioControl.app`. `./build.sh --release` makes the signed zip for Releases.
 
 ## Credits and licence
 
