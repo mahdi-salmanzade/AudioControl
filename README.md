@@ -7,6 +7,7 @@ A volume slider for every app on your Mac. That's it.
 - Pick your output device and set the main volume
 - Turn any app down, or mute it
 - Volumes are remembered
+- Updates itself from GitHub Releases when you click **Update and Restart**
 - Simulators running in Xcode's Device Hub each get their own slider, plus one for all of them
 
 It opens as a normal window with a Dock icon, and there's a menu bar icon too.
@@ -30,11 +31,14 @@ macOS will ask for **System Audio Recording** permission. That's how one app is 
 - App volumes only apply while AudioControl is running. Quit it and everything goes back to normal.
 - Apps at 100% aren't touched at all.
 - An app you've turned down plays through the selected output, in stereo, even if it was set to use a different device.
+- It asks GitHub for the latest version when it opens and once a day. Nothing about you or your audio is sent, and nothing is installed until you click. Updates must be signed by the same developer or they're refused.
 - Don't run it alongside FineTune, or you may hear sound twice.
 
 ## Development
 
 `swift test` runs the tests and `./build.sh` makes `build/AudioControl.app`. `./build.sh --release` makes the signed zip for Releases.
+
+To publish an update, raise both versions in `Support/Info.plist`, run `NOTARY_PROFILE=<profile> ./build.sh --release` and attach `build/AudioControl-<version>.zip` to a GitHub release tagged `v<version>`. The app looks for exactly that tag and file name, and skips drafts and pre-releases.
 
 ## Credits and licence
 

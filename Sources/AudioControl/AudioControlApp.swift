@@ -3,28 +3,46 @@ import SwiftUI
 @main
 struct AudioControlApp: App {
     @State private var mixer = Mixer()
+    @State private var updater = Updater()
 
     var body: some Scene {
         // A normal window and Dock icon, so the app is reachable even if the menu bar icon is hidden.
         Window("AudioControl", id: "main") {
-            MixerView(mixer: mixer)
+            MixerView(mixer: mixer, updater: updater)
+        }
+        .commands {
+            CommandGroup(after: .appInfo) { CheckForUpdatesItem(updater: updater) }
         }
         .windowResizability(.contentSize)
         .defaultLaunchBehavior(.presented)
         .restorationBehavior(.disabled)
 
         MenuBarExtra("AudioControl", systemImage: "slider.vertical.3") {
-            MixerView(mixer: mixer)
+            MixerView(mixer: mixer, updater: updater)
         }
         .menuBarExtraStyle(.window)
     }
 }
 
+struct CheckForUpdatesItem: View {
+    let updater: Updater
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button("Check for Updates…") {
+            openWindow(id: "main")  // where the answer shows up
+            Task { await updater.check() }
+        }
+    }
+}
+
 struct MixerView: View {
     let mixer: Mixer
+    let updater: Updater
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            updateNotice
             if !mixer.hasPermission { permissionNotice }
             if mixer.fineTuneIsRunning {
                 notice("FineTune is also running, so sound may be doubled.", button: "Quit FineTune", action: mixer.quitFineTune)
@@ -32,6 +50,8 @@ struct MixerView: View {
             output
             Divider()
             appList
+            Divider()
+            footer
         }
         .padding(16)
         .frame(width: 360)
@@ -98,6 +118,38 @@ struct MixerView: View {
         .opacity(isPlaying ? 1 : 0.5)
     }
 
+    @ViewBuilder private var updateNotice: some View {
+        switch updater.state {
+        case .available(let release):
+            notice("AudioControl \(release.version) is available. [What's new](\(release.htmlUrl.absoluteString))",
+                   button: "Update and Restart", color: .blue) {
+                Task { await updater.install(release) }
+            }
+        case .failed(let message):
+            notice("\(message)", button: "Open Download Page") { NSWorkspace.shared.open(Updater.downloadPage) }
+        case .idle, .checking, .upToDate, .installing:
+            EmptyView()
+        }
+    }
+
+    private var footer: some View {
+        HStack {
+            Text("Version \(Updater.version)")
+            Spacer()
+            switch updater.state {
+            case .checking: Text("Checking…")
+            case .installing:
+                ProgressView().controlSize(.mini)
+                Text("Updating…")
+            case .upToDate: Text("You're up to date")
+            case .idle, .available, .failed:
+                Button("Check for Updates") { Task { await updater.check() } }.buttonStyle(.link)
+            }
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+    }
+
     private var permissionNotice: some View {
         notice("To change app volumes, allow AudioControl under System Audio Recording. Nothing is recorded.",
                button: "Open Settings") {
@@ -106,14 +158,15 @@ struct MixerView: View {
         }
     }
 
-    private func notice(_ text: String, button: String, action: @escaping () -> Void) -> some View {
+    private func notice(_ text: LocalizedStringKey, button: String, color: Color = .yellow,
+                        action: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(text).fixedSize(horizontal: false, vertical: true)
             Button(button, action: action)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.yellow.opacity(0.15), in: .rect(cornerRadius: 10))
+        .background(color.opacity(0.15), in: .rect(cornerRadius: 10))
     }
 }
 
