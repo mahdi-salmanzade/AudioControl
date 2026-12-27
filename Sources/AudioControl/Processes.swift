@@ -8,12 +8,16 @@ struct AudioApp {
     let name: String
     let icon: NSImage
     let pid: pid_t
-    var processes: [AudioObjectID]
-    var isPlaying: Bool
+    var isSimulator = false
+    var processes: [AudioObjectID] = []
+    var isPlaying = false
 }
 
 enum Processes {
-    /// Apps connected to Core Audio, playing or not, with helper processes (browser tabs etc.) merged into their app.
+    static let deviceHubID = "com.apple.dt.Devices"
+
+    /// Apps connected to Core Audio, playing or not, with helper processes (browser tabs etc.) merged into their app
+    /// and everything running in a simulator merged into that device.
     static func apps(from objects: [AudioObjectID]) -> [AudioApp] {
         let running = Dictionary(NSWorkspace.shared.runningApplications.map { ($0.processIdentifier, $0) },
                                  uniquingKeysWith: { _, new in new })
@@ -21,15 +25,21 @@ enum Processes {
         for object in objects {
             guard let pid = object.read(kAudioProcessPropertyPID, pid_t(-1)), pid != getpid(),
                   // System daemons and alert sounds have no owning app; leave them alone.
-                  let app = owner(of: pid, in: running), let name = app.localizedName else { continue }
-            let key = app.bundleIdentifier ?? name
-            var entry = apps[key] ?? AudioApp(key: key, name: name, icon: app.icon ?? NSImage(),
-                                              pid: app.processIdentifier, processes: [], isPlaying: false)
+                  let source = Simulator.device(of: pid) ?? app(of: pid, in: running) else { continue }
+            var entry = apps[source.key] ?? source
             entry.processes.append(object)
             if object.read(kAudioProcessPropertyIsRunningOutput, UInt32(0)) == 1 { entry.isPlaying = true }
-            apps[key] = entry
+            apps[source.key] = entry
         }
         return apps.values.map { var app = $0; app.processes.sort(); return app }
+    }
+
+    private static func app(of pid: pid_t, in running: [pid_t: NSRunningApplication]) -> AudioApp? {
+        guard let app = owner(of: pid, in: running), let name = app.localizedName else { return nil }
+        // Anything Device Hub plays itself belongs with its devices.
+        let isHub = app.bundleIdentifier == deviceHubID
+        return AudioApp(key: app.bundleIdentifier ?? name, name: isHub ? "Other Device Hub sound" : name,
+                        icon: app.icon ?? NSImage(), pid: app.processIdentifier, isSimulator: isHub)
     }
 
     private static func owner(of pid: pid_t, in running: [pid_t: NSRunningApplication]) -> NSRunningApplication? {
@@ -41,15 +51,21 @@ enum Processes {
         if let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -1), "responsibility_get_pid_responsible_for_pid"),
            let app = realApp(unsafeBitCast(symbol, to: (@convention(c) (pid_t) -> pid_t).self)(pid)) { return app }
         // Otherwise walk up the process tree.
+        return ancestors(of: pid).lazy.compactMap(realApp).first
+    }
+
+    /// Parent, grandparent and so on, stopping before launchd.
+    static func ancestors(of pid: pid_t) -> [pid_t] {
+        var result: [pid_t] = []
         var current = pid
-        for _ in 0..<32 where current > 1 {
+        while result.count < 32 {
             var info = kinfo_proc()
             var size = MemoryLayout<kinfo_proc>.size
             var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_PID, current]
-            guard sysctl(&mib, 4, &info, &size, nil, 0) == 0, size > 0 else { return nil }
+            guard sysctl(&mib, 4, &info, &size, nil, 0) == 0, size > 0, info.kp_eproc.e_ppid > 1 else { break }
             current = info.kp_eproc.e_ppid
-            if let app = realApp(current) { return app }
+            result.append(current)
         }
-        return nil
+        return result
     }
 }

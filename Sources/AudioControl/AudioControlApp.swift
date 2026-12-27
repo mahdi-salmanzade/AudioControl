@@ -52,32 +52,50 @@ struct MixerView: View {
     }
 
     @ViewBuilder private var appList: some View {
-        if mixer.apps.isEmpty {
+        if mixer.apps.isEmpty && !mixer.showsHub {
             Text("Play something and it will show up here.")
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, minHeight: 60)
         } else {
-            ForEach(mixer.apps) { app in
-                HStack(spacing: 10) {
-                    Image(nsImage: app.icon).resizable().frame(width: 32, height: 32).accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack {
-                            Text(app.name).lineLimit(1)
-                            if mixer.failed.contains(app.id) {
-                                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow)
-                                    .help("macOS wouldn't let AudioControl adjust this app.")
-                            }
-                        }
-                        VolumeSlider(name: app.name, volume: app.volume, muted: app.muted,
-                                     set: { mixer.setVolume($0, for: app.id) },
-                                     toggleMute: { mixer.toggleMute(app.id) },
-                                     dragging: { mixer.setDragging(app.id, $0) })
-                            .disabled(!mixer.hasPermission)
-                    }
-                }
-                .opacity(app.isPlaying ? 1 : 0.5)
+            ForEach(mixer.apps) { row($0) }
+            if mixer.showsHub {
+                if !mixer.apps.isEmpty { Divider() }
+                row(Mixer.hubID, name: Self.hubURL == nil ? "All simulators" : "Device Hub (all devices)",
+                    icon: Self.hubIcon, level: mixer.hubLevel, isPlaying: mixer.simulators.contains(where: \.isPlaying))
+                ForEach(mixer.simulators) { row($0, iconSize: 22).padding(.leading, 20) }
             }
         }
+    }
+
+    private static let hubURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: Processes.deviceHubID)
+    private static let hubIcon = hubURL.map { NSWorkspace.shared.icon(forFile: $0.path) }
+        ?? NSImage(systemSymbolName: "iphone", accessibilityDescription: nil) ?? NSImage()
+
+    private func row(_ app: AppRow, iconSize: CGFloat = 32) -> some View {
+        row(app.id, name: app.name, icon: app.icon, level: app.level, isPlaying: app.isPlaying, iconSize: iconSize)
+    }
+
+    private func row(_ id: String, name: String, icon: NSImage, level: Level, isPlaying: Bool,
+                     iconSize: CGFloat = 32) -> some View {
+        HStack(spacing: 10) {
+            Image(nsImage: icon).resizable().scaledToFit().frame(width: iconSize, height: iconSize)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack {
+                    Text(name).lineLimit(1)
+                    if mixer.failed.contains(id) {
+                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow)
+                            .help("macOS wouldn't let AudioControl adjust this.")
+                    }
+                }
+                VolumeSlider(name: name, volume: level.volume, muted: level.muted,
+                             set: { mixer.setVolume($0, for: id) },
+                             toggleMute: { mixer.toggleMute(id) },
+                             dragging: { mixer.setDragging(id, $0) })
+                    .disabled(!mixer.hasPermission)
+            }
+        }
+        .opacity(isPlaying ? 1 : 0.5)
     }
 
     private var permissionNotice: some View {

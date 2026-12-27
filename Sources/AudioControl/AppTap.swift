@@ -249,7 +249,8 @@ final class TapEngine: @unchecked Sendable {
         queue.async { [self] in
             var failed: Set<String> = []
             for (key, tap) in taps where requests[key]?.output != tap.output { taps[key] = nil }
-            for (key, request) in requests {
+            // Setting up a tap takes a moment, so whatever is audible goes first.
+            for (key, request) in requests.sorted(by: { $0.value.isPlaying && !$1.value.isPlaying }) {
                 do {
                     if let tap = taps[key] {
                         tap.gain = request.gain

@@ -51,9 +51,9 @@ private let half = RenderState(target: 0.5, current: 0.5, ramp: 0.1)
 }
 
 @Test func gainCurve() {
-    #expect(Mixer.gain(volume: 1, muted: false) == 1)
-    #expect(Mixer.gain(volume: 0.5, muted: false) == 0.25)
-    #expect(Mixer.gain(volume: 1, muted: true) == 0)
+    #expect(Level().gain == 1)
+    #expect(Level(volume: 0.5).gain == 0.25)
+    #expect(Level(volume: 1, muted: true).gain == 0)
 }
 
 @Test func countsSilenceUntilSound() {

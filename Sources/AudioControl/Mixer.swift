@@ -7,11 +7,19 @@ struct AppRow: Identifiable, Equatable {
     let name: String
     let icon: NSImage
     let pid: pid_t
+    let isSimulator: Bool
     var processes: [AudioObjectID]
     var isPlaying: Bool
-    var volume: Float
-    var muted: Bool
+    var hasPlayed: Bool
+    var level: Level
+}
+
+struct Level: Equatable {
+    var volume: Float = 1
+    var muted = false
     var isAdjusted: Bool { muted || volume < 1 }
+    /// Squared so the slider feels even to the ear.
+    var gain: Float { muted ? 0 : volume * volume }
 }
 
 struct OutputDevice: Identifiable, Hashable {
@@ -21,7 +29,9 @@ struct OutputDevice: Identifiable, Hashable {
 
 @MainActor @Observable
 final class Mixer {
-    private(set) var apps: [AppRow] = []
+    private(set) var rows: [AppRow] = []
+    /// Applies to every simulated device, on top of the device's own level.
+    private(set) var hubLevel: Level
     private(set) var devices: [OutputDevice] = []
     private(set) var deviceID = AudioObjectID(kAudioObjectUnknown)
     private(set) var deviceVolume: Float = 1
@@ -37,9 +47,14 @@ final class Mixer {
     @ObservationIgnored private var processListeners: [AudioObjectID: [PropertyListener]] = [:]
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var dragging: String?
-    @ObservationIgnored private let defaults = UserDefaults.standard
+
+    /// Rows appear once they've played, or straight away if they have a saved volume.
+    var apps: [AppRow] { rows.filter { !$0.isSimulator && $0.hasPlayed } }
+    var simulators: [AppRow] { rows.filter { $0.isSimulator && $0.hasPlayed } }
+    var showsHub: Bool { !simulators.isEmpty || (hubLevel.isAdjusted && rows.contains(where: \.isSimulator)) }
 
     init() {
+        hubLevel = Self.savedLevel(Self.hubID)
         func listen(_ selector: AudioObjectPropertySelector, _ action: @escaping @MainActor (Mixer) -> Void) {
             systemListeners.append(PropertyListener(.system, selector) { [weak self] in
                 MainActor.assumeIsolated { if let self { action(self) } }
@@ -64,7 +79,7 @@ final class Mixer {
     // MARK: Actions
 
     func setVolume(_ volume: Float, for id: String) {
-        update(id) { $0.volume = volume; $0.muted = false }
+        update(id) { $0 = Level(volume: volume) }
     }
 
     func toggleMute(_ id: String) {
@@ -108,17 +123,30 @@ final class Mixer {
 
     // MARK: State
 
+    static let hubID = "deviceHub"
     private static let mainVolume = kAudioHardwareServiceDeviceProperty_VirtualMainVolume
     private static let fineTuneID = "com.finetuneapp.FineTune"
     private static var fineTune: [NSRunningApplication] {
         NSRunningApplication.runningApplications(withBundleIdentifier: fineTuneID)
     }
 
-    private func update(_ id: String, _ change: (inout AppRow) -> Void) {
-        guard let index = apps.firstIndex(where: { $0.id == id }) else { return }
-        change(&apps[index])
-        defaults.set(apps[index].volume, forKey: "volume.\(id)")
-        defaults.set(apps[index].muted, forKey: "muted.\(id)")
+    private static func savedLevel(_ id: String) -> Level {
+        Level(volume: UserDefaults.standard.object(forKey: "volume.\(id)") as? Float ?? 1,
+              muted: UserDefaults.standard.bool(forKey: "muted.\(id)"))
+    }
+
+    private func update(_ id: String, _ change: (inout Level) -> Void) {
+        let level: Level
+        if id == Self.hubID {
+            change(&hubLevel)
+            level = hubLevel
+        } else {
+            guard let index = rows.firstIndex(where: { $0.id == id }) else { return }
+            change(&rows[index].level)
+            level = rows[index].level
+        }
+        UserDefaults.standard.set(level.volume, forKey: "volume.\(id)")
+        UserDefaults.standard.set(level.muted, forKey: "muted.\(id)")
         applyTaps()
     }
 
@@ -133,24 +161,24 @@ final class Mixer {
             }
         }
 
-        let known = Set(apps.map(\.id))
-        var rows = Processes.apps(from: objects).filter { $0.key != Self.fineTuneID }.map { app in
-            AppRow(id: app.key, name: app.name, icon: app.icon, pid: app.pid, processes: app.processes,
-                   isPlaying: app.isPlaying,
-                   volume: defaults.object(forKey: "volume.\(app.key)") as? Float ?? 1,
-                   muted: defaults.bool(forKey: "muted.\(app.key)"))
+        let played = Set(rows.filter(\.hasPlayed).map(\.id))
+        var new = Processes.apps(from: objects).filter { $0.key != Self.fineTuneID }.map { app in
+            let level = Self.savedLevel(app.key)
+            return AppRow(id: app.key, name: app.name, icon: app.icon, pid: app.pid, isSimulator: app.isSimulator,
+                          processes: app.processes, isPlaying: app.isPlaying,
+                          hasPlayed: app.isPlaying || level.isAdjusted || played.contains(app.key), level: level)
         }
-        // Show apps once they've played, or straight away if they have a saved volume to get ready for.
-        .filter { $0.isPlaying || $0.isAdjusted || known.contains($0.id) }
         // Keep them in the list until they quit, so rows don't jump around.
-        for var row in apps where !rows.contains(where: { $0.id == row.id })
-            && NSRunningApplication(processIdentifier: row.pid) != nil {
+        for var row in rows where !new.contains(where: { $0.id == row.id }) && kill(row.pid, 0) == 0 {
             row.processes = []
             row.isPlaying = false
-            rows.append(row)
+            new.append(row)
         }
-        rows.sort { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
-        if rows != apps { apps = rows }
+        new.sort {
+            let order = $0.name.localizedCaseInsensitiveCompare($1.name)
+            return order == .orderedSame ? $0.id < $1.id : order == .orderedAscending
+        }
+        if new != rows { rows = new }
         fineTuneIsRunning = !Self.fineTune.isEmpty
         applyTaps()
     }
@@ -194,20 +222,18 @@ final class Mixer {
             let uids = deviceID.hardwareUIDs()
             let rate = deviceID.read(kAudioDevicePropertyNominalSampleRate, Double(0)) ?? 0
             // Apps at 100% are never touched: no CPU cost and no change to their audio.
-            for app in apps where !app.processes.isEmpty && (app.isAdjusted || app.id == dragging) {
-                requests[app.id] = .init(processes: app.processes,
+            for row in rows where !row.processes.isEmpty {
+                let hub = row.isSimulator ? hubLevel : Level()
+                guard row.level.isAdjusted || hub.isAdjusted || dragging == row.id
+                        || (row.isSimulator && dragging == Self.hubID) else { continue }
+                requests[row.id] = .init(processes: row.processes,
                                          output: .init(deviceUIDs: uids, sampleRate: rate),
-                                         gain: Self.gain(volume: app.volume, muted: app.muted),
-                                         isPlaying: app.isPlaying)
+                                         gain: row.level.gain * hub.gain,
+                                         isPlaying: row.isPlaying)
             }
         }
         engine.apply(requests) { [weak self] failed in
             if self?.failed != failed { self?.failed = failed }
         }
-    }
-
-    /// Squared so the slider feels even to the ear.
-    nonisolated static func gain(volume: Float, muted: Bool) -> Float {
-        muted ? 0 : volume * volume
     }
 }

@@ -7,6 +7,7 @@ A volume slider for every app on your Mac. That's it.
 - Pick your output device and set the main volume
 - Turn any app down, or mute it
 - Volumes are remembered
+- Simulators running in Xcode's Device Hub each get their own slider, plus one for all of them
 
 It opens as a normal window with a Dock icon, and there's a menu bar icon too.
 
