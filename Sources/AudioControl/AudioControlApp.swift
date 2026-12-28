@@ -51,6 +51,7 @@ struct MixerView: View {
             Divider()
             appList
             Divider()
+            if let name = mixer.micName { microphone(name) }
             footer
         }
         .padding(16)
@@ -130,6 +131,25 @@ struct MixerView: View {
         case .idle, .checking, .upToDate, .installing:
             EmptyView()
         }
+    }
+
+    private func microphone(_ name: String) -> some View {
+        HStack(spacing: 8) {
+            Button(action: mixer.toggleMicMute) {
+                Label {
+                    Text(mixer.micMuted ? "Unmute Mic" : "Mute Mic")
+                } icon: {
+                    Image(systemName: mixer.micMuted ? "mic.slash.fill" : "mic.fill")
+                        .foregroundStyle(mixer.micMuted ? .red : .secondary)
+                        .frame(width: 20, height: 20)
+                }
+            }
+            .fixedSize()
+            .disabled(!mixer.micCanMute)
+            Spacer()
+            Text(name).lineLimit(1).truncationMode(.middle).foregroundStyle(.secondary)
+        }
+        .help(mixer.micCanMute ? "" : "\(name) can't be muted from macOS.")
     }
 
     private var footer: some View {

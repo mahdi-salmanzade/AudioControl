@@ -6,6 +6,7 @@ A volume slider for every app on your Mac. That's it.
 
 - Pick your output device and set the main volume
 - Turn any app down, or mute it
+- Mute your microphone for every app at once
 - Volumes are remembered
 - Updates itself from GitHub Releases when you click **Update and Restart**
 - Simulators running in Xcode's Device Hub each get their own slider, plus one for all of them
@@ -32,6 +33,7 @@ macOS will ask for **System Audio Recording** permission. That's how one app is 
 - Apps at 100% aren't touched at all.
 - An app you've turned down plays through the selected output, in stereo, even if it was set to use a different device.
 - It asks GitHub for the latest version when it opens and once a day. Nothing about you or your audio is sent, and nothing is installed until you click. Updates must be signed by the same developer or they're refused.
+- The microphone button mutes the input device selected in System Settings. It stays muted after you quit AudioControl, and a few devices can't be muted this way.
 - Don't run it alongside FineTune, or you may hear sound twice.
 
 ## Development

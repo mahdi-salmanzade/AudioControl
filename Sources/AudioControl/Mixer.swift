@@ -37,6 +37,10 @@ final class Mixer {
     private(set) var deviceVolume: Float = 1
     private(set) var deviceMuted = false
     private(set) var deviceHasVolume = false
+    /// The default input device's name, or nil when there isn't one.
+    private(set) var micName: String?
+    private(set) var micMuted = false
+    private(set) var micCanMute = false
     private(set) var hasPermission = Permission.isGranted
     private(set) var failed: Set<String> = []
     private(set) var fineTuneIsRunning = false
@@ -44,6 +48,8 @@ final class Mixer {
     @ObservationIgnored private let engine = TapEngine()
     @ObservationIgnored private var systemListeners: [PropertyListener] = []
     @ObservationIgnored private var deviceListeners: [PropertyListener] = []
+    @ObservationIgnored private var micID = AudioObjectID(kAudioObjectUnknown)
+    @ObservationIgnored private var micListener: PropertyListener?
     @ObservationIgnored private var processListeners: [AudioObjectID: [PropertyListener]] = [:]
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var dragging: String?
@@ -67,11 +73,13 @@ final class Mixer {
         }
         listen(kAudioHardwarePropertyDevices) { $0.refreshDevices() }
         listen(kAudioHardwarePropertyDefaultOutputDevice) { $0.refreshDevices() }
+        listen(kAudioHardwarePropertyDefaultInputDevice) { $0.refreshMic() }
         // Safety net: Core Audio occasionally drops a notification.
         timer = Timer.scheduledTimer(withTimeInterval: 10, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.refreshApps() }
         }
         refreshDevices()
+        refreshMic()
         refreshApps()
         if !hasPermission { requestPermission() }
     }
@@ -105,6 +113,12 @@ final class Mixer {
     func toggleDeviceMute() {
         deviceID.write(kAudioDevicePropertyMute, UInt32(deviceMuted ? 0 : 1), scope: kAudioObjectPropertyScopeOutput)
         refreshDeviceVolume()
+    }
+
+    /// Mutes the microphone itself, so it goes silent for every app and stays that way after AudioControl quits.
+    func toggleMicMute() {
+        micID.write(kAudioDevicePropertyMute, UInt32(micMuted ? 0 : 1), scope: kAudioObjectPropertyScopeInput)
+        refreshMic()
     }
 
     func requestPermission() {
@@ -214,6 +228,20 @@ final class Mixer {
         deviceHasVolume = deviceID.canWrite(Self.mainVolume, scope: scope)
         deviceVolume = deviceID.read(Self.mainVolume, Float(1), scope: scope) ?? 1
         deviceMuted = deviceID.read(kAudioDevicePropertyMute, UInt32(0), scope: scope) == 1
+    }
+
+    private func refreshMic() {
+        let scope = kAudioObjectPropertyScopeInput
+        let current = AudioObjectID.system.read(kAudioHardwarePropertyDefaultInputDevice, AudioObjectID(0)) ?? 0
+        if current != micID {
+            micID = current
+            micListener = PropertyListener(current, kAudioDevicePropertyMute, scope: scope) { [weak self] in
+                MainActor.assumeIsolated { self?.refreshMic() }
+            }
+        }
+        micName = micID.readString(kAudioObjectPropertyName)
+        micCanMute = micID.canWrite(kAudioDevicePropertyMute, scope: scope)
+        micMuted = micID.read(kAudioDevicePropertyMute, UInt32(0), scope: scope) == 1
     }
 
     private func applyTaps() {
