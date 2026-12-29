@@ -15,7 +15,13 @@ It opens as a normal window with a Dock icon, and there's a menu bar icon too.
 
 ## Install
 
-Needs macOS 15 or later. Download the zip from [Releases](https://github.com/mahdi-salmanzade/AudioControl/releases), unzip it and move AudioControl to Applications.
+Needs macOS 15 or later. With [Homebrew](https://brew.sh):
+
+```
+brew install --cask mahdi-salmanzade/tap/audiocontrol
+```
+
+Or download the zip from [Releases](https://github.com/mahdi-salmanzade/AudioControl/releases), unzip it and move AudioControl to Applications.
 
 Or build it yourself with Xcode:
 
@@ -40,7 +46,7 @@ macOS will ask for **System Audio Recording** permission. That's how one app is 
 
 `swift test` runs the tests and `./build.sh` makes `build/AudioControl.app`. `./build.sh --release` makes the signed zip for Releases.
 
-To publish an update, raise both versions in `Support/Info.plist`, run `NOTARY_PROFILE=<profile> ./build.sh --release` and attach `build/AudioControl-<version>.zip` to a GitHub release tagged `v<version>`. The app looks for exactly that tag and file name, and skips drafts and pre-releases.
+To publish an update, raise both versions in `Support/Info.plist`, run `NOTARY_PROFILE=<profile> ./build.sh --release` and attach `build/AudioControl-<version>.zip` to a GitHub release tagged `v<version>`. The app looks for exactly that tag and file name, and skips drafts and pre-releases. Then put the new `version` and `sha256` in the [Homebrew cask](https://github.com/mahdi-salmanzade/homebrew-tap/blob/main/Casks/audiocontrol.rb): `shasum -a 256 build/AudioControl-<version>.zip` prints the second one.
 
 ## Credits and licence
 
