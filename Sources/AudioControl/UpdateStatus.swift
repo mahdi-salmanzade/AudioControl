@@ -32,7 +32,7 @@ struct UpdateStatus: View {
                 .transition(.turn)
             case .available(let release), .updating(let release, _):
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("AudioControl \(release.version) is available. [What’s new](\(release.htmlUrl.absoluteString))").tint(linkColor)
+                    Text(release.offer()).tint(linkColor)
                     UpdateButton(progress: progress, animates: !reduceMotion) { Task { await updater.install(release) } }
                 }
                 .transition(.turn)
@@ -48,7 +48,7 @@ struct UpdateStatus: View {
             case .updated:
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                    Text("Updated to AudioControl \(Updater.version). [What’s new](\(Updater.notes.absoluteString))").tint(linkColor)
+                    Text(Updater.welcomeText()).tint(linkColor)
                 }
                 .frame(minHeight: 24)
                 .transition(.turn)

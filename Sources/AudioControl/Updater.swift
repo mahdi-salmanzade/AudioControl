@@ -26,6 +26,12 @@ final class Updater {
     nonisolated static let downloadPage = URL(string: "https://github.com/mahdi-salmanzade/AudioControl/releases/latest")!
     nonisolated static let notes = URL(string: "https://github.com/mahdi-salmanzade/AudioControl/releases/tag/v\(version)")!
 
+    /// What the new version says of itself. `Text` can't make these two: it fills in the version but not the address of a link, and
+    /// then a click opens "%@".
+    nonisolated static func welcomeText(in bundle: Bundle = .main) -> AttributedString {
+        AttributedString(localized: "Updated to AudioControl \(version). [What’s new](\(notes.absoluteString))", bundle: bundle)
+    }
+
     @ObservationIgnored private let latest: @MainActor () async throws -> Release
     @ObservationIgnored private let replaceApp: @MainActor (Release, @escaping @Sendable (Double) -> Void) async throws -> Void
     @ObservationIgnored private let restart: () throws -> Void
@@ -166,6 +172,10 @@ struct Release: Decodable, Equatable {
 
     var version: String { tagName.hasPrefix("v") ? String(tagName.dropFirst()) : tagName }
     var zip: URL? { assets.first { $0.name == "AudioControl-\(version).zip" }?.browserDownloadUrl }
+
+    func offer(in bundle: Bundle = .main) -> AttributedString {
+        AttributedString(localized: "AudioControl \(version) is available. [What’s new](\(htmlUrl.absoluteString))", bundle: bundle)
+    }
 
     func isNewer(than current: String) -> Bool {
         version.compare(current, options: .numeric) == .orderedDescending
