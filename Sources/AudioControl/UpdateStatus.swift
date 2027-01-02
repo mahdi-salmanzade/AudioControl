@@ -6,13 +6,19 @@ struct UpdateStatus: View {
     let updater: Updater
     @State private var height: CGFloat?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isOnGlass) private var isInMenuBar
+
+    /// Whether the window grows along with a height that's animated. In macOS 15 it may stay as it was, and cut off what doesn't fit.
+    private var windowFollows: Bool {
+        if #available(macOS 26, *) { !isInMenuBar } else { false }
+    }
 
     var body: some View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
             .onGeometryChange(for: CGFloat.self, of: \.size.height) { new in
-                withAnimation(reduceMotion || height == nil ? nil : .smooth(duration: 0.35)) { height = new }
+                withAnimation(windowFollows && !reduceMotion && height != nil ? .smooth(duration: 0.35) : nil) { height = new }
             }
             .frame(height: height, alignment: .top)
             .card(color)
