@@ -6,12 +6,12 @@ A volume slider for every app on your Mac. That's it.
 
 - Pick your output device and set the main volume
 - Turn any app down, or mute it
-- Mute your microphone for every app at once
+- Mute your microphone for every app at once, also with a keyboard shortcut of your choice
 - Volumes are remembered
-- Updates itself from GitHub Releases when you click **Update and Restart**
+- Updates itself from GitHub Releases when you click **Update and Relaunch**
 - Simulators running in Xcode's Device Hub each get their own slider, plus one for all of them
 
-It opens as a normal window with a Dock icon, and there's a menu bar icon too.
+It opens as a normal window with a Dock icon, and there's a menu bar icon too. On macOS 26 and later it's made of Liquid Glass.
 
 ## Install
 
@@ -35,7 +35,7 @@ macOS will ask for **System Audio Recording** permission. That's how one app is 
 
 ## Good to know
 
-- App volumes only apply while AudioControl is running. Quit it and everything goes back to normal.
+- App volumes only apply while AudioControl is running. Quit it and everything goes back to normal. Turn on **Open at login** to have them after a restart too; then it starts in the menu bar, without its window.
 - Apps at 100% aren't touched at all.
 - An app you've turned down plays through the selected output, in stereo, even if it was set to use a different device.
 - It asks GitHub for the latest version when it opens and once a day. Nothing about you or your audio is sent, and nothing is installed until you click. Updates must be signed by the same developer or they're refused.
@@ -45,6 +45,8 @@ macOS will ask for **System Audio Recording** permission. That's how one app is 
 ## Development
 
 `swift test` runs the tests and `./build.sh` makes `build/AudioControl.app`. `./build.sh --release` makes the signed zip for Releases.
+
+`swift run AudioControl --demo` opens it with made-up apps and leaves your sound alone. `Demo.swift` lists what else it can show, such as an update.
 
 To publish an update, raise both versions in `Support/Info.plist`, run `NOTARY_PROFILE=<profile> ./build.sh --release` and attach `build/AudioControl-<version>.zip` to a GitHub release tagged `v<version>`. The app looks for exactly that tag and file name, and skips drafts and pre-releases. Then put the new `version` and `sha256` in the [Homebrew cask](https://github.com/mahdi-salmanzade/homebrew-tap/blob/main/Casks/audiocontrol.rb): `shasum -a 256 build/AudioControl-<version>.zip` prints the second one.
 

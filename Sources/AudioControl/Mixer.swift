@@ -28,22 +28,22 @@ struct OutputDevice: Identifiable, Hashable {
 }
 
 @MainActor @Observable
-final class Mixer {
-    private(set) var rows: [AppRow] = []
+class Mixer {
+    fileprivate(set) var rows: [AppRow] = []
     /// Applies to every simulated device, on top of the device's own level.
-    private(set) var hubLevel: Level
-    private(set) var devices: [OutputDevice] = []
-    private(set) var deviceID = AudioObjectID(kAudioObjectUnknown)
-    private(set) var deviceVolume: Float = 1
-    private(set) var deviceMuted = false
-    private(set) var deviceHasVolume = false
+    fileprivate(set) var hubLevel: Level
+    fileprivate(set) var devices: [OutputDevice] = []
+    fileprivate(set) var deviceID = AudioObjectID(kAudioObjectUnknown)
+    fileprivate(set) var deviceVolume: Float = 1
+    fileprivate(set) var deviceMuted = false
+    fileprivate(set) var deviceHasVolume = false
     /// The default input device's name, or nil when there isn't one.
-    private(set) var micName: String?
-    private(set) var micMuted = false
-    private(set) var micCanMute = false
-    private(set) var hasPermission = Permission.isGranted
-    private(set) var failed: Set<String> = []
-    private(set) var fineTuneIsRunning = false
+    fileprivate(set) var micName: String?
+    fileprivate(set) var micMuted = false
+    fileprivate(set) var micCanMute = false
+    fileprivate(set) var hasPermission = Permission.isGranted
+    fileprivate(set) var failed: Set<String> = []
+    fileprivate(set) var fineTuneIsRunning = false
 
     @ObservationIgnored private let engine = TapEngine()
     @ObservationIgnored private var systemListeners: [PropertyListener] = []
@@ -59,8 +59,10 @@ final class Mixer {
     var simulators: [AppRow] { rows.filter { $0.isSimulator && $0.hasPlayed } }
     var showsHub: Bool { !simulators.isEmpty || (hubLevel.isAdjusted && rows.contains(where: \.isSimulator)) }
 
-    init() {
+    /// The pretend one for the demo leaves the Mac's audio alone.
+    init(isLive: Bool = true) {
         hubLevel = Self.savedLevel(Self.hubID)
+        guard isLive else { return }
         func listen(_ selector: AudioObjectPropertySelector, _ action: @escaping @MainActor (Mixer) -> Void) {
             systemListeners.append(PropertyListener(.system, selector) { [weak self] in
                 MainActor.assumeIsolated { if let self { action(self) } }
@@ -265,3 +267,36 @@ final class Mixer {
         }
     }
 }
+
+#if DEBUG
+/// Made-up apps, for working on the design: `swift run AudioControl --demo`. It doesn't touch the sound and asks for nothing.
+final class DemoMixer: Mixer {
+    init(apps count: Int = 4) {
+        super.init(isLive: false)
+        let apps: [(name: String, volume: Float, muted: Bool, isPlaying: Bool)] = [
+            ("Music", 0.6, false, true), ("Safari", 1, false, true), ("FaceTime", 0.85, false, true), ("Podcasts", 0.35, true, false),
+            ("TV", 1, false, false), ("News", 0.5, false, false), ("Photos", 1, false, false), ("Messages", 0.2, false, false),
+            ("Chess", 1, true, false), ("Books", 0.7, false, false), ("Home", 1, false, false), ("Maps", 0.9, false, false),
+        ]
+        rows = apps.prefix(count).sorted { $0.name < $1.name }.map { app in
+            let paths = ["/System/Applications", "/System/Cryptexes/App/System/Applications"].map { "\($0)/\(app.name).app" }
+            let icon = NSWorkspace.shared.icon(forFile: paths.first(where: FileManager.default.fileExists) ?? paths[0])
+            return AppRow(id: app.name, name: app.name, icon: icon, pid: 0, isSimulator: false, processes: [], isPlaying: app.isPlaying,
+                          hasPlayed: true, level: Level(volume: app.volume, muted: app.muted))
+        }
+        hubLevel = Level()
+        devices = [OutputDevice(id: 1, name: "MacBook Pro Speakers"), OutputDevice(id: 2, name: "AirPods Pro")]
+        (deviceID, deviceVolume, deviceHasVolume) = (1, 0.7, true)
+        (micName, micCanMute) = ("MacBook Pro Microphone", true)
+        hasPermission = true
+    }
+
+    override func select(_ device: AudioObjectID) { deviceID = device }
+    override func setDeviceVolume(_ volume: Float) { (deviceVolume, deviceMuted) = (volume, false) }
+    override func toggleDeviceMute() { deviceMuted.toggle() }
+    override func toggleMicMute() { micMuted.toggle() }
+    override func requestPermission() {}
+    override func refreshPermission() {}
+    override func quitFineTune() {}
+}
+#endif

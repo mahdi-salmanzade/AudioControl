@@ -6,7 +6,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-FLAGS=(-c release)
+# Swift would record the oldest macOS we support as the one the app was made for, and then macOS gives it the looks of that time.
+MACOS="$(plutil -extract LSMinimumSystemVersion raw Support/Info.plist)"
+# -S leaves out the debug notes, which name the folders on the Mac it was built on.
+FLAGS=(-c release -Xlinker -S -Xlinker -platform_version -Xlinker macos -Xlinker "$MACOS" -Xlinker "$(xcrun --sdk macosx --show-sdk-version)")
 CERT='Apple Development|Developer ID Application'
 TIMESTAMP=--timestamp=none
 if [[ "${1:-}" == "--release" ]]; then
@@ -46,6 +49,10 @@ if [[ "${1:-}" == "--install" ]]; then
 fi
 
 if [[ "${1:-}" == "--release" ]]; then
+  # Installed copies refuse an update signed by anyone else, so never let one out.
+  TEAM="$(sed -n 's/.*subject\.OU\] = "\(.*\)".*/\1/p' Sources/AudioControl/Updater.swift)"
+  codesign --verify --strict -R="anchor apple generic and certificate leaf[subject.OU] = \"$TEAM\"" "$APP"
+
   ZIP="build/AudioControl-$(plutil -extract CFBundleShortVersionString raw Support/Info.plist).zip"
   ditto -c -k --keepParent "$APP" "$ZIP"
   if [[ -n "${NOTARY_PROFILE:-}" ]]; then
