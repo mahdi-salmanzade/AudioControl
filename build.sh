@@ -20,16 +20,14 @@ fi
 
 swift build "${FLAGS[@]}"
 APP=build/AudioControl.app
-rm -rf build && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/AppIcon.iconset
+rm -rf build && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$(swift build "${FLAGS[@]}" --show-bin-path)/AudioControl" "$APP/Contents/MacOS/"
 cp Support/Info.plist "$APP/Contents/"
+cp -R Support/Languages/*.lproj "$APP/Contents/Resources/"
 
-swift Support/icon.swift build/icon.png
-for size in 16 32 128 256 512; do
-  sips -z $size $size build/icon.png --out "build/AppIcon.iconset/icon_${size}x${size}.png" >/dev/null
-  sips -z $((size * 2)) $((size * 2)) build/icon.png --out "build/AppIcon.iconset/icon_${size}x${size}@2x.png" >/dev/null
-done
-iconutil -c icns build/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
+# A glass icon for macOS 26 and later, and a plain one for macOS 15.
+xcrun actool "$PWD/Support/AppIcon.icon" --compile "$PWD/$APP/Contents/Resources" --app-icon AppIcon --platform macosx \
+  --minimum-deployment-target "$MACOS" --output-partial-info-plist "$PWD/build/icon.plist" >/dev/null
 
 # A real certificate keeps the macOS permission across rebuilds; "-" (ad-hoc) also works.
 IDENTITY="${SIGN_IDENTITY:-$(security find-identity -v -p codesigning | awk -v cert="$CERT" '$0 ~ cert {print $2; exit}')}"

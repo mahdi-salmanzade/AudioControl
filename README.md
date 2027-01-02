@@ -10,6 +10,7 @@ A volume slider for every app on your Mac. That's it.
 - Volumes are remembered
 - Updates itself from GitHub Releases when you click **Update and Relaunch**
 - Simulators running in Xcode's Device Hub each get their own slider, plus one for all of them
+- Speaks Arabic, Chinese (Simplified and Traditional), English, French, German, Italian, Japanese, Korean, Portuguese (Brazil), Russian, Spanish and Turkish
 
 It opens as a normal window with a Dock icon, and there's a menu bar icon too. On macOS 26 and later it's made of Liquid Glass.
 
@@ -41,12 +42,17 @@ macOS will ask for **System Audio Recording** permission. That's how one app is 
 - It asks GitHub for the latest version when it opens and once a day. Nothing about you or your audio is sent, and nothing is installed until you click. Updates must be signed by the same developer or they're refused.
 - The microphone button mutes the input device selected in System Settings. It stays muted after you quit AudioControl, and a few devices can't be muted this way.
 - Don't run it alongside FineTune, or you may hear sound twice.
+- It's in the language of your Mac. To have it in another one, add AudioControl in System Settings, under General → Language & Region → Applications.
 
 ## Development
 
 `swift test` runs the tests and `./build.sh` makes `build/AudioControl.app`. `./build.sh --release` makes the signed zip for Releases.
 
 `swift run AudioControl --demo` opens it with made-up apps and leaves your sound alone. `Demo.swift` lists what else it can show, such as an update.
+
+The texts are in [`Support/Languages`](Support/Languages), with the English on the left and the translation on the right. If something reads oddly in your language, that's the place to fix it. To add a language, copy `en.lproj`, name it after the language and translate the right side. Names of things in macOS should be the ones that macOS itself uses. When you add a text to the app, add it to every language too, or it shows up in English. `swift test` checks that no language misses any.
+
+The icon is `Support/AppIcon.icon`, which opens in Icon Composer. Building it takes Xcode 26 or later.
 
 To publish an update, raise both versions in `Support/Info.plist`, run `NOTARY_PROFILE=<profile> ./build.sh --release` and attach `build/AudioControl-<version>.zip` to a GitHub release tagged `v<version>`. The app looks for exactly that tag and file name, and skips drafts and pre-releases. Then put the new `version` and `sha256` in the [Homebrew cask](https://github.com/mahdi-salmanzade/homebrew-tap/blob/main/Casks/audiocontrol.rb): `shasum -a 256 build/AudioControl-<version>.zip` prints the second one.
 

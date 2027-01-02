@@ -1,0 +1,69 @@
+/* Arabic. The text in the app comes first, then what it says in this language. %@ stands for a name or a number. */
+
+/* The volumes. */
+"Output" = "الإخراج";
+"Main volume" = "مستوى الصوت الرئيسي";
+"Mute %@" = "كتم صوت %@";
+"Unmute %@" = "إلغاء كتم صوت %@";
+"Play something and it will show up here." = "تظهر التطبيقات هنا عندما تشغّل صوتًا.";
+"macOS wouldn’t let AudioControl adjust this." = "لم يسمح macOS لتطبيق AudioControl بضبط مستوى هذا الصوت.";
+
+/* Simulators. Device Hub is an app in Xcode, and its name is the same in every language. */
+"All simulators" = "جميع أجهزة المحاكاة";
+"Device Hub (all devices)" = "Device Hub (جميع الأجهزة)";
+"Other Device Hub sound" = "أصوات Device Hub الأخرى";
+
+/* The microphone. The first two buttons stand next to its name, so they have to be short. */
+"Microphone" = "الميكروفون";
+"Mute" = "كتم";
+"Unmute" = "إلغاء الكتم";
+"Mute the microphone" = "كتم الميكروفون";
+"Unmute the microphone" = "إلغاء كتم الميكروفون";
+"%@ can’t be muted from macOS." = "يتعذّر على macOS كتم «%@».";
+"Microphone muted" = "تم كتم الميكروفون";
+"Microphone on" = "الميكروفون مفعّل";
+"No microphone" = "لا يوجد ميكروفون";
+
+/* The keyboard shortcut for the microphone. */
+"Keyboard shortcut" = "اختصار لوحة المفاتيح";
+"Mutes the microphone from any app." = "يكتم الميكروفون من أي تطبيق.";
+"Record…" = "تسجيل…";
+"Press the keys…" = "اضغط على مفاتيح الاختصار…";
+"Record a shortcut" = "تسجيل اختصار";
+"Remove the shortcut" = "إزالة الاختصار";
+"Shortcut: %@" = "الاختصار: %@";
+"Space" = "مسافة";
+
+/* Opening at login. */
+"Open at login" = "فتح عند تسجيل الدخول";
+"App volumes only apply while AudioControl is open." = "لا تسري مستويات صوت التطبيقات إلا عندما يكون AudioControl مفتوحًا.";
+"macOS couldn’t change this setting. %@" = "تعذّر على macOS تغيير هذا الإعداد. %@";
+"Allow AudioControl under Login Items in System Settings." = "فعّل AudioControl ضمن «عناصر تسجيل الدخول» في إعدادات النظام.";
+
+/* What may need attention. “System Audio Recording” is the name of the list in System Settings, under Privacy & Security. */
+"To change app volumes, allow AudioControl under System Audio Recording. Nothing is recorded." = "لتغيير مستوى صوت التطبيقات، فعّل AudioControl ضمن «تسجيل صوت النظام». لا يتم تسجيل أي شيء.";
+"Open System Settings…" = "فتح إعدادات النظام…";
+"FineTune is also running, so sound may be doubled." = "‏FineTune قيد التشغيل أيضًا، وقد تسمع الصوت مكررًا.";
+"Quit FineTune" = "إنهاء FineTune";
+
+/* Updates. */
+"Version %@" = "الإصدار %@";
+"Check for Updates" = "البحث عن تحديثات";
+"Check for Updates…" = "البحث عن تحديثات…";
+"Checking…" = "يجري البحث عن تحديثات…";
+"Updating…" = "يجري التحديث…";
+"You’re up to date" = "لديك أحدث إصدار";
+"AudioControl %@ is available. [What’s new](%@)" = "يتوفر الإصدار %@ من AudioControl. [ما الجديد](%@)";
+"Update and Relaunch" = "تحديث AudioControl وإعادة فتحه";
+"Updated to AudioControl %@. [What’s new](%@)" = "تم التحديث إلى الإصدار %@ من AudioControl. [ما الجديد](%@)";
+"Try Again" = "إعادة المحاولة";
+"Open Download Page" = "فتح صفحة التنزيل";
+"Couldn’t check for updates. %@" = "تعذّر البحث عن تحديثات. %@";
+"Couldn’t install the update. %@" = "تعذّر تثبيت التحديث. %@";
+"No download is available for this release." = "لا يتوفر ملف لتنزيل هذا الإصدار.";
+"Move AudioControl to the Applications folder and try again, or download the update manually." = "انقل AudioControl إلى مجلد التطبيقات وحاول مرة أخرى، أو نزّل التحديث يدويًا.";
+"The downloaded file is damaged." = "الملف الذي نزّلته تالف.";
+"Couldn’t verify the developer’s signature on this update." = "تعذّر التحقق من توقيع المطوّر على هذا التحديث.";
+"The downloaded app isn’t version %@." = "إصدار التطبيق الذي نزّلته يختلف عن الإصدار %@.";
+"AudioControl %@ requires macOS %@ or later." = "يتطلب AudioControl بإصداره %@ نظام macOS بإصداره %@ أو أحدث.";
+"GitHub returned an unexpected response. Try again later." = "تلقّى AudioControl ردًا غير متوقع من GitHub. حاول مرة أخرى لاحقًا.";

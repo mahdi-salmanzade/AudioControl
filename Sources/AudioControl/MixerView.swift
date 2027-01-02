@@ -45,7 +45,7 @@ struct MixerView: View {
             Picker("Output", selection: Binding(get: { mixer.deviceID }, set: { mixer.select($0) })) {
                 ForEach(mixer.devices) { Text($0.name).tag($0.id) }
             }
-            VolumeSlider(name: "Main volume", volume: mixer.deviceVolume, muted: mixer.deviceMuted,
+            VolumeSlider(name: String(localized: "Main volume"), volume: mixer.deviceVolume, muted: mixer.deviceMuted,
                          set: mixer.setDeviceVolume, toggleMute: mixer.toggleDeviceMute)
                 .disabled(!mixer.deviceHasVolume)
         }
@@ -61,7 +61,7 @@ struct MixerView: View {
                 ForEach(mixer.apps) { row($0) }
                 if mixer.showsHub {
                     if !mixer.apps.isEmpty { Divider() }
-                    row(Mixer.hubID, name: Self.hubURL == nil ? "All simulators" : "Device Hub (all devices)",
+                    row(Mixer.hubID, name: Self.hubURL == nil ? String(localized: "All simulators") : String(localized: "Device Hub (all devices)"),
                         icon: Self.hubIcon, level: mixer.hubLevel, isPlaying: mixer.simulators.contains(where: \.isPlaying))
                     ForEach(mixer.simulators) { row($0, iconSize: 22).padding(.leading, 20) }
                 }
@@ -129,7 +129,7 @@ struct MixerView: View {
 
     private var permissionNotice: some View {
         notice("To change app volumes, allow AudioControl under System Audio Recording. Nothing is recorded.",
-               button: "Open System Settings") {
+               button: "Open System Settings…") {
             mixer.requestPermission()
             NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
         }
@@ -166,7 +166,7 @@ struct VolumeSlider: View {
                    onEditingChanged: dragging)
                 .accessibilityLabel(name)
                 .tint(muted ? .gray : nil)
-            Text("\(Int((volume * 100).rounded()))%")
+            Text(volume, format: .percent.precision(.fractionLength(0)))
                 .monospacedDigit().foregroundStyle(.quiet)
                 .frame(width: 42, alignment: .trailing)
         }

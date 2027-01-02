@@ -1,0 +1,69 @@
+/* Turkish. The text in the app comes first, then what it says in this language. %@ stands for a name or a number. */
+
+/* The volumes. */
+"Output" = "Çıkış";
+"Main volume" = "Ana ses yüksekliği";
+"Mute %@" = "%@ sesini kapat";
+"Unmute %@" = "%@ sesini aç";
+"Play something and it will show up here." = "Ses çalan uygulamalar burada görünür.";
+"macOS wouldn’t let AudioControl adjust this." = "macOS, AudioControl’ün bu ses yüksekliğini değiştirmesine izin vermedi.";
+
+/* Simulators. Device Hub is an app in Xcode, and its name is the same in every language. */
+"All simulators" = "Tüm simülatörler";
+"Device Hub (all devices)" = "Device Hub (tüm aygıtlar)";
+"Other Device Hub sound" = "Diğer Device Hub sesleri";
+
+/* The microphone. The first two buttons stand next to its name, so they have to be short. */
+"Microphone" = "Mikrofon";
+"Mute" = "Kapat";
+"Unmute" = "Aç";
+"Mute the microphone" = "Mikrofonu kapat";
+"Unmute the microphone" = "Mikrofonu aç";
+"%@ can’t be muted from macOS." = "“%@” macOS’ten kapatılamıyor.";
+"Microphone muted" = "Mikrofon kapalı";
+"Microphone on" = "Mikrofon açık";
+"No microphone" = "Mikrofon yok";
+
+/* The keyboard shortcut for the microphone. */
+"Keyboard shortcut" = "Klavye kestirmesi";
+"Mutes the microphone from any app." = "Mikrofonu hangi uygulamada olursanız olun kapatır.";
+"Record…" = "Kaydet…";
+"Press the keys…" = "Tuşlara basın…";
+"Record a shortcut" = "Kestirme kaydet";
+"Remove the shortcut" = "Kestirmeyi sil";
+"Shortcut: %@" = "Kestirme: %@";
+"Space" = "Boşluk";
+
+/* Opening at login. */
+"Open at login" = "Oturum açıldığında aç";
+"App volumes only apply while AudioControl is open." = "Uygulamaların ses yüksekliği yalnızca AudioControl açıkken geçerlidir.";
+"macOS couldn’t change this setting. %@" = "macOS bu ayarı değiştiremedi. %@";
+"Allow AudioControl under Login Items in System Settings." = "Sistem Ayarları’nda “Oturum Açma Öğeleri” bölümünden AudioControl’e izin verin.";
+
+/* What may need attention. “System Audio Recording” is the name of the list in System Settings, under Privacy & Security. */
+"To change app volumes, allow AudioControl under System Audio Recording. Nothing is recorded." = "Uygulamaların ses yüksekliğini değiştirmek için “Sistem Sesi Kaydı” bölümünde AudioControl’e izin verin. Hiçbir şey kaydedilmez.";
+"Open System Settings…" = "Sistem Ayarları’nı Aç…";
+"FineTune is also running, so sound may be doubled." = "FineTune da açık olduğundan sesi çift duyabilirsiniz.";
+"Quit FineTune" = "FineTune’dan Çık";
+
+/* Updates. */
+"Version %@" = "Sürüm %@";
+"Check for Updates" = "Güncellemeleri Denetle";
+"Check for Updates…" = "Güncellemeleri Denetle…";
+"Checking…" = "Denetleniyor…";
+"Updating…" = "Güncelleniyor…";
+"You’re up to date" = "En son sürümü kullanıyorsunuz";
+"AudioControl %@ is available. [What’s new](%@)" = "AudioControl %@ çıktı. [Yenilikler](%@)";
+"Update and Relaunch" = "AudioControl’ü Güncelle ve Yeniden Başlat";
+"Updated to AudioControl %@. [What’s new](%@)" = "AudioControl %@ sürümüne güncellendi. [Yenilikler](%@)";
+"Try Again" = "Yeniden Dene";
+"Open Download Page" = "İndirme Sayfasını Aç";
+"Couldn’t check for updates. %@" = "Güncellemeler denetlenemedi. %@";
+"Couldn’t install the update. %@" = "Güncelleme yüklenemedi. %@";
+"No download is available for this release." = "Bu sürüm için indirilebilir dosya yok.";
+"Move AudioControl to the Applications folder and try again, or download the update manually." = "AudioControl’ü Uygulamalar klasörüne taşıyıp yeniden deneyin veya güncellemeyi elle indirin.";
+"The downloaded file is damaged." = "İndirilen dosya hasarlı.";
+"Couldn’t verify the developer’s signature on this update." = "Bu güncellemede geliştiricinin imzası doğrulanamadı.";
+"The downloaded app isn’t version %@." = "İndirilen dosyanın sürümü %@ değil.";
+"AudioControl %@ requires macOS %@ or later." = "AudioControl %@ için macOS %@ veya daha yeni bir sürüm gerekiyor.";
+"GitHub returned an unexpected response. Try again later." = "GitHub’dan beklenmeyen bir yanıt alındı. Daha sonra yeniden deneyin.";

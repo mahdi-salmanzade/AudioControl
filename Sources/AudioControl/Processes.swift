@@ -38,7 +38,7 @@ enum Processes {
         guard let app = owner(of: pid, in: running), let name = app.localizedName else { return nil }
         // Anything Device Hub plays itself belongs with its devices.
         let isHub = app.bundleIdentifier == deviceHubID
-        return AudioApp(key: app.bundleIdentifier ?? name, name: isHub ? "Other Device Hub sound" : name,
+        return AudioApp(key: app.bundleIdentifier ?? name, name: isHub ? String(localized: "Other Device Hub sound") : name,
                         icon: app.icon ?? NSImage(), pid: app.processIdentifier, isSimulator: isHub)
     }
 

@@ -1,0 +1,4 @@
+/* Why macOS should let AudioControl do something. macOS shows these when it asks you. */
+
+NSAudioCaptureUsageDescription = "アプリごとの音量を変更するために必要です。録音されることはありません。";
+NSMicrophoneUsageDescription = "オーディオ装置には、マイクとスピーカーが一体になったものがあります。AudioControlがマイクの音声を聞くことはありません。";

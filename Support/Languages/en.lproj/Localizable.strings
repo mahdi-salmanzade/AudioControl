@@ -1,0 +1,69 @@
+/* English, and the list of every text in the app. To add a language, copy this folder, name it after the language, and translate the right side. %@ stands for a name or a number. */
+
+/* The volumes. */
+"Output" = "Output";
+"Main volume" = "Main volume";
+"Mute %@" = "Mute %@";
+"Unmute %@" = "Unmute %@";
+"Play something and it will show up here." = "Play something and it will show up here.";
+"macOS wouldn’t let AudioControl adjust this." = "macOS wouldn’t let AudioControl adjust this.";
+
+/* Simulators. Device Hub is an app in Xcode, and its name is the same in every language. */
+"All simulators" = "All simulators";
+"Device Hub (all devices)" = "Device Hub (all devices)";
+"Other Device Hub sound" = "Other Device Hub sound";
+
+/* The microphone. The first two buttons stand next to its name, so they have to be short. */
+"Microphone" = "Microphone";
+"Mute" = "Mute";
+"Unmute" = "Unmute";
+"Mute the microphone" = "Mute the microphone";
+"Unmute the microphone" = "Unmute the microphone";
+"%@ can’t be muted from macOS." = "%@ can’t be muted from macOS.";
+"Microphone muted" = "Microphone muted";
+"Microphone on" = "Microphone on";
+"No microphone" = "No microphone";
+
+/* The keyboard shortcut for the microphone. */
+"Keyboard shortcut" = "Keyboard shortcut";
+"Mutes the microphone from any app." = "Mutes the microphone from any app.";
+"Record…" = "Record…";
+"Press the keys…" = "Press the keys…";
+"Record a shortcut" = "Record a shortcut";
+"Remove the shortcut" = "Remove the shortcut";
+"Shortcut: %@" = "Shortcut: %@";
+"Space" = "Space";
+
+/* Opening at login. */
+"Open at login" = "Open at login";
+"App volumes only apply while AudioControl is open." = "App volumes only apply while AudioControl is open.";
+"macOS couldn’t change this setting. %@" = "macOS couldn’t change this setting. %@";
+"Allow AudioControl under Login Items in System Settings." = "Allow AudioControl under Login Items in System Settings.";
+
+/* What may need attention. “System Audio Recording” is the name of the list in System Settings, under Privacy & Security. */
+"To change app volumes, allow AudioControl under System Audio Recording. Nothing is recorded." = "To change app volumes, allow AudioControl under System Audio Recording. Nothing is recorded.";
+"Open System Settings…" = "Open System Settings…";
+"FineTune is also running, so sound may be doubled." = "FineTune is also running, so sound may be doubled.";
+"Quit FineTune" = "Quit FineTune";
+
+/* Updates. */
+"Version %@" = "Version %@";
+"Check for Updates" = "Check for Updates";
+"Check for Updates…" = "Check for Updates…";
+"Checking…" = "Checking…";
+"Updating…" = "Updating…";
+"You’re up to date" = "You’re up to date";
+"AudioControl %@ is available. [What’s new](%@)" = "AudioControl %@ is available. [What’s new](%@)";
+"Update and Relaunch" = "Update and Relaunch";
+"Updated to AudioControl %@. [What’s new](%@)" = "Updated to AudioControl %@. [What’s new](%@)";
+"Try Again" = "Try Again";
+"Open Download Page" = "Open Download Page";
+"Couldn’t check for updates. %@" = "Couldn’t check for updates. %@";
+"Couldn’t install the update. %@" = "Couldn’t install the update. %@";
+"No download is available for this release." = "No download is available for this release.";
+"Move AudioControl to the Applications folder and try again, or download the update manually." = "Move AudioControl to the Applications folder and try again, or download the update manually.";
+"The downloaded file is damaged." = "The downloaded file is damaged.";
+"Couldn’t verify the developer’s signature on this update." = "Couldn’t verify the developer’s signature on this update.";
+"The downloaded app isn’t version %@." = "The downloaded app isn’t version %@.";
+"AudioControl %@ requires macOS %@ or later." = "AudioControl %@ requires macOS %@ or later.";
+"GitHub returned an unexpected response. Try again later." = "GitHub returned an unexpected response. Try again later.";

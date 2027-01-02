@@ -1,0 +1,69 @@
+/* Traditional Chinese. The text in the app comes first, then what it says in this language. %@ stands for a name or a number. */
+
+/* The volumes. */
+"Output" = "輸出";
+"Main volume" = "主音量";
+"Mute %@" = "將%@靜音";
+"Unmute %@" = "取消%@靜音";
+"Play something and it will show up here." = "播放聲音的App會顯示在這裡。";
+"macOS wouldn’t let AudioControl adjust this." = "macOS不允許AudioControl調整此音量。";
+
+/* Simulators. Device Hub is an app in Xcode, and its name is the same in every language. */
+"All simulators" = "所有模擬器";
+"Device Hub (all devices)" = "Device Hub（所有裝置）";
+"Other Device Hub sound" = "Device Hub的其他聲音";
+
+/* The microphone. The first two buttons stand next to its name, so they have to be short. */
+"Microphone" = "麥克風";
+"Mute" = "靜音";
+"Unmute" = "取消靜音";
+"Mute the microphone" = "將麥克風靜音";
+"Unmute the microphone" = "取消麥克風靜音";
+"%@ can’t be muted from macOS." = "macOS無法將「%@」靜音。";
+"Microphone muted" = "麥克風已靜音";
+"Microphone on" = "麥克風已開啟";
+"No microphone" = "沒有麥克風";
+
+/* The keyboard shortcut for the microphone. */
+"Keyboard shortcut" = "鍵盤快速鍵";
+"Mutes the microphone from any app." = "在任何App中都能將麥克風靜音。";
+"Record…" = "錄製⋯";
+"Press the keys…" = "請按下快速鍵⋯";
+"Record a shortcut" = "錄製快速鍵";
+"Remove the shortcut" = "移除快速鍵";
+"Shortcut: %@" = "快速鍵：%@";
+"Space" = "空白鍵";
+
+/* Opening at login. */
+"Open at login" = "在登入時打開";
+"App volumes only apply while AudioControl is open." = "各App的音量只在AudioControl打開時生效。";
+"macOS couldn’t change this setting. %@" = "macOS無法更改此設定。%@";
+"Allow AudioControl under Login Items in System Settings." = "請在「系統設定」的「登入項目」中允許AudioControl。";
+
+/* What may need attention. “System Audio Recording” is the name of the list in System Settings, under Privacy & Security. */
+"To change app volumes, allow AudioControl under System Audio Recording. Nothing is recorded." = "若要更改App的音量，請在「系統錄音」中允許AudioControl。不會錄製任何內容。";
+"Open System Settings…" = "打開「系統設定」⋯";
+"FineTune is also running, so sound may be doubled." = "FineTune也在執行中，聲音可能會重疊。";
+"Quit FineTune" = "結束FineTune";
+
+/* Updates. */
+"Version %@" = "版本%@";
+"Check for Updates" = "檢查更新項目";
+"Check for Updates…" = "檢查更新項目⋯";
+"Checking…" = "正在檢查⋯";
+"Updating…" = "正在更新⋯";
+"You’re up to date" = "已是最新版本";
+"AudioControl %@ is available. [What’s new](%@)" = "AudioControl %@現已推出。[查看更新內容](%@)";
+"Update and Relaunch" = "更新並重新打開AudioControl";
+"Updated to AudioControl %@. [What’s new](%@)" = "已更新至AudioControl %@。[查看更新內容](%@)";
+"Try Again" = "再試一次";
+"Open Download Page" = "打開下載頁面";
+"Couldn’t check for updates. %@" = "無法檢查更新項目。%@";
+"Couldn’t install the update. %@" = "無法安裝更新項目。%@";
+"No download is available for this release." = "此版本沒有可下載的檔案。";
+"Move AudioControl to the Applications folder and try again, or download the update manually." = "請將AudioControl移到「應用程式」檔案夾後再試一次，或手動下載更新項目。";
+"The downloaded file is damaged." = "下載的檔案已損毀。";
+"Couldn’t verify the developer’s signature on this update." = "下載的App沒有有效的AudioControl開發者簽章。";
+"The downloaded app isn’t version %@." = "下載的App版本與預期版本%@不符。";
+"AudioControl %@ requires macOS %@ or later." = "AudioControl %@需要macOS %@或以上版本。";
+"GitHub returned an unexpected response. Try again later." = "GitHub的回應異常。請稍後再試。";

@@ -1,0 +1,4 @@
+/* Why macOS should let AudioControl do something. macOS shows these when it asks you. */
+
+NSAudioCaptureUsageDescription = "AudioControl’ün her uygulamanın ses yüksekliğini değiştirebilmesi için gereklidir. Hiçbir şey kaydedilmez.";
+NSMicrophoneUsageDescription = "Bazı ses aygıtlarında mikrofon ve hoparlör bir aradadır. AudioControl mikrofonu hiçbir zaman dinlemez.";

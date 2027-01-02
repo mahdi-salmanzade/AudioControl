@@ -1,0 +1,4 @@
+/* Why macOS should let AudioControl do something. macOS shows these when it asks you. */
+
+NSAudioCaptureUsageDescription = "AudioControl需要此权限来更改各App的音量。不会录制任何内容。";
+NSMicrophoneUsageDescription = "有些音频设备同时包含麦克风和扬声器。AudioControl绝不会监听麦克风。";

@@ -1,0 +1,69 @@
+/* Japanese. The text in the app comes first, then what it says in this language. %@ stands for a name or a number. */
+
+/* The volumes. */
+"Output" = "出力";
+"Main volume" = "主音量";
+"Mute %@" = "%@を消音";
+"Unmute %@" = "%@の消音を解除";
+"Play something and it will show up here." = "音を再生したアプリがここに表示されます。";
+"macOS wouldn’t let AudioControl adjust this." = "macOSにより、AudioControlでこの音量を調整できませんでした。";
+
+/* Simulators. Device Hub is an app in Xcode, and its name is the same in every language. */
+"All simulators" = "すべてのシミュレータ";
+"Device Hub (all devices)" = "Device Hub（すべてのデバイス）";
+"Other Device Hub sound" = "Device Hubのその他の音";
+
+/* The microphone. The first two buttons stand next to its name, so they have to be short. */
+"Microphone" = "マイク";
+"Mute" = "消音";
+"Unmute" = "消音を解除";
+"Mute the microphone" = "マイクを消音";
+"Unmute the microphone" = "マイクの消音を解除";
+"%@ can’t be muted from macOS." = "“%@”はmacOSから消音できません。";
+"Microphone muted" = "マイク: 消音";
+"Microphone on" = "マイク: オン";
+"No microphone" = "マイクがありません";
+
+/* The keyboard shortcut for the microphone. */
+"Keyboard shortcut" = "キーボードショートカット";
+"Mutes the microphone from any app." = "どのアプリからでもマイクを消音できます。";
+"Record…" = "記録…";
+"Press the keys…" = "キーを押してください…";
+"Record a shortcut" = "ショートカットを記録";
+"Remove the shortcut" = "ショートカットを削除";
+"Shortcut: %@" = "ショートカット: %@";
+"Space" = "スペース";
+
+/* Opening at login. */
+"Open at login" = "ログイン時に開く";
+"App volumes only apply while AudioControl is open." = "アプリごとの音量は、AudioControlを開いている間だけ有効です。";
+"macOS couldn’t change this setting. %@" = "macOSでこの設定を変更できませんでした。%@";
+"Allow AudioControl under Login Items in System Settings." = "システム設定の“ログイン項目”でAudioControlを許可してください。";
+
+/* What may need attention. “System Audio Recording” is the name of the list in System Settings, under Privacy & Security. */
+"To change app volumes, allow AudioControl under System Audio Recording. Nothing is recorded." = "アプリの音量を変更するには、“システムオーディオ録音”でAudioControlを許可してください。録音されることはありません。";
+"Open System Settings…" = "システム設定を開く…";
+"FineTune is also running, so sound may be doubled." = "FineTuneも起動しているため、音が二重に聞こえることがあります。";
+"Quit FineTune" = "FineTuneを終了";
+
+/* Updates. */
+"Version %@" = "バージョン%@";
+"Check for Updates" = "アップデートを確認";
+"Check for Updates…" = "アップデートを確認…";
+"Checking…" = "確認中…";
+"Updating…" = "アップデート中…";
+"You’re up to date" = "最新の状態です";
+"AudioControl %@ is available. [What’s new](%@)" = "AudioControl %@がリリースされました。[変更内容を見る](%@)";
+"Update and Relaunch" = "アップデートしてAudioControlを再起動";
+"Updated to AudioControl %@. [What’s new](%@)" = "AudioControl %@にアップデートしました。[変更内容を見る](%@)";
+"Try Again" = "やり直す";
+"Open Download Page" = "ダウンロードページを開く";
+"Couldn’t check for updates. %@" = "アップデートを確認できませんでした。%@";
+"Couldn’t install the update. %@" = "アップデートをインストールできませんでした。%@";
+"No download is available for this release." = "このリリースにはダウンロードできるファイルがありません。";
+"Move AudioControl to the Applications folder and try again, or download the update manually." = "AudioControlを“アプリケーション”フォルダに移動してからやり直すか、手動でアップデートをダウンロードしてください。";
+"The downloaded file is damaged." = "ダウンロードしたファイルは壊れています。";
+"Couldn’t verify the developer’s signature on this update." = "ダウンロードしたアプリにAudioControlの開発元の有効な署名がありません。";
+"The downloaded app isn’t version %@." = "ダウンロードしたアプリのバージョンが%@と一致しません。";
+"AudioControl %@ requires macOS %@ or later." = "AudioControl %@にはmacOS %@以降が必要です。";
+"GitHub returned an unexpected response. Try again later." = "GitHubから予期しない応答がありました。あとでやり直してください。";

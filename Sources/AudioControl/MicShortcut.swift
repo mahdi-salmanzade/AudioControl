@@ -41,7 +41,7 @@ final class MicNotice {
 
     func show() {
         guard let screen = NSScreen.main else { return }
-        let size = CGSize(width: 420, height: 100)
+        let size = CGSize(width: 640, height: 100)  // room for a long name
         panel.setFrame(CGRect(x: screen.frame.midX - size.width / 2, y: screen.visibleFrame.minY + 40, width: size.width, height: size.height),
                        display: true)
         panel.orderFrontRegardless()
@@ -91,7 +91,7 @@ private struct MicNoticeView: View {
 
     static func text(_ mixer: Mixer) -> String {
         guard let name = mixer.micName else { return String(localized: "No microphone") }
-        guard mixer.micCanMute else { return String(localized: "\(name) can’t be muted from macOS") }
+        guard mixer.micCanMute else { return String(localized: "\(name) can’t be muted from macOS.") }
         return mixer.micMuted ? String(localized: "Microphone muted") : String(localized: "Microphone on")
     }
 

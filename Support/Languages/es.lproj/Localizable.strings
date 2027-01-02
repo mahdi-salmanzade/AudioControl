@@ -1,0 +1,69 @@
+/* Spanish. The text in the app comes first, then what it says in this language. %@ stands for a name or a number. */
+
+/* The volumes. */
+"Output" = "Salida";
+"Main volume" = "Volumen principal";
+"Mute %@" = "Silenciar %@";
+"Unmute %@" = "Activar el sonido: %@";
+"Play something and it will show up here." = "Las apps aparecen aquí cuando reproducen sonido.";
+"macOS wouldn’t let AudioControl adjust this." = "macOS no ha permitido que AudioControl ajuste este volumen.";
+
+/* Simulators. Device Hub is an app in Xcode, and its name is the same in every language. */
+"All simulators" = "Todos los simuladores";
+"Device Hub (all devices)" = "Device Hub (todos los dispositivos)";
+"Other Device Hub sound" = "Otros sonidos de Device Hub";
+
+/* The microphone. The first two buttons stand next to its name, so they have to be short. */
+"Microphone" = "Micrófono";
+"Mute" = "Silenciar";
+"Unmute" = "Activar";
+"Mute the microphone" = "Silenciar el micrófono";
+"Unmute the microphone" = "Activar el micrófono";
+"%@ can’t be muted from macOS." = "macOS no puede silenciar “%@”.";
+"Microphone muted" = "Micrófono silenciado";
+"Microphone on" = "Micrófono activado";
+"No microphone" = "No hay micrófono";
+
+/* The keyboard shortcut for the microphone. */
+"Keyboard shortcut" = "Atajo de teclado";
+"Mutes the microphone from any app." = "Silencia el micrófono desde cualquier app.";
+"Record…" = "Grabar…";
+"Press the keys…" = "Pulsa las teclas…";
+"Record a shortcut" = "Grabar un atajo";
+"Remove the shortcut" = "Eliminar el atajo";
+"Shortcut: %@" = "Atajo: %@";
+"Space" = "Espacio";
+
+/* Opening at login. */
+"Open at login" = "Abrir al iniciar sesión";
+"App volumes only apply while AudioControl is open." = "El volumen de cada app solo se aplica mientras AudioControl está abierto.";
+"macOS couldn’t change this setting. %@" = "macOS no ha podido cambiar este ajuste. %@";
+"Allow AudioControl under Login Items in System Settings." = "En Ajustes del Sistema, activa AudioControl en “Ítems de inicio y extensiones”.";
+
+/* What may need attention. “System Audio Recording” is the name of the list in System Settings, under Privacy & Security. */
+"To change app volumes, allow AudioControl under System Audio Recording. Nothing is recorded." = "Para cambiar el volumen de las apps, activa AudioControl en “Grabación del audio del sistema”. No se graba nada.";
+"Open System Settings…" = "Ajustes del Sistema…";
+"FineTune is also running, so sound may be doubled." = "FineTune también está abierto, así que el sonido puede oírse doble.";
+"Quit FineTune" = "Salir de FineTune";
+
+/* Updates. */
+"Version %@" = "Versión %@";
+"Check for Updates" = "Buscar actualizaciones";
+"Check for Updates…" = "Buscar actualizaciones…";
+"Checking…" = "Buscando…";
+"Updating…" = "Actualizando…";
+"You’re up to date" = "Tienes la última versión";
+"AudioControl %@ is available. [What’s new](%@)" = "AudioControl %@ está disponible. [Novedades](%@)";
+"Update and Relaunch" = "Actualizar y volver a abrir AudioControl";
+"Updated to AudioControl %@. [What’s new](%@)" = "AudioControl se ha actualizado a la versión %@. [Novedades](%@)";
+"Try Again" = "Reintentar";
+"Open Download Page" = "Abrir la página de descarga";
+"Couldn’t check for updates. %@" = "No se han podido buscar actualizaciones. %@";
+"Couldn’t install the update. %@" = "No se ha podido instalar la actualización. %@";
+"No download is available for this release." = "No hay ninguna descarga disponible para esta versión.";
+"Move AudioControl to the Applications folder and try again, or download the update manually." = "Mueve AudioControl a la carpeta Aplicaciones e inténtalo de nuevo o descarga la actualización manualmente.";
+"The downloaded file is damaged." = "El archivo descargado está dañado.";
+"Couldn’t verify the developer’s signature on this update." = "No se ha podido verificar la firma del desarrollador de AudioControl en el archivo descargado.";
+"The downloaded app isn’t version %@." = "El archivo descargado no corresponde a la versión %@.";
+"AudioControl %@ requires macOS %@ or later." = "AudioControl %@ requiere macOS %@ o una versión posterior.";
+"GitHub returned an unexpected response. Try again later." = "GitHub no ha respondido como se esperaba. Inténtalo de nuevo más tarde.";
